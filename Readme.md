@@ -76,9 +76,13 @@ model = SimpleUNet(in_channels=1, n_classes=NUM_CLASSES).to(device)
 因此，需要给每个类别的交叉熵增加权重，使用`ce_criterion = nn.CrossEntropyLoss(weight=weight_tensor)`，这里的`weight_tensor=[0.1,1.5,15.0,8.0]`，分别表示：背景、椎骨、脊柱管、椎间盘的权重，权重粗略使用了**analyze_spider_slice_annotation_ratio.py**计算的像素占比。
 
 此外还需要结合Dice损失，**Dice Loss** 是医学图像分割中常用的一种损失函数，主要用于衡量**预测分割区域**和**真实标注区域**之间的重叠程度。摘自GPT :在分割任务中，Dice 系数定义为：
+
+```markdown
 $$
 Dice = \frac{2|P \cap G|}{|P| + |G|}
 $$
+```
+
 其中：
 
 ```
@@ -90,13 +94,17 @@ P ∩ G 表示预测区域和真实区域的重叠部分
 Dice 系数越接近 1，说明预测结果和真实标注越重合；越接近 0，说明预测效果越差。
 
 因此 Dice 损失通常写成：
-$$
+
+```math
 \mathcal{L}_{Dice} = 1 - Dice
-$$
+```
+
 最终，损失函数为CE损失和Dice损失的加权，权重为0.5。
-$$
+
+```math
 \mathcal{L} = \mathcal{L}_{CE} + \lambda_{dice} \mathcal{L}_{Dice}
-$$
+```
+
 3、数据的读取方式
 
 每条数据包含 15 张不同深度的切片，但不同切片的标注质量存在较大差异。具体统计结果可以通过运行 `analyze_spider_slice_annotation_ratio.py` 查看。从结果来看，大多数切片中标注区域占整幅图像的比例不足 10%，甚至有相当一部分切片完全没有标注。
@@ -113,11 +121,11 @@ $$
 
 这第一张甚至在推理阶段比人工标注还多看到了一节椎骨和椎间盘，**不过，仍需要结合医学知识进一步确认**🤔
 
-![plot_2026-04-30 22-23-24_0](visualize/plot_2026-04-30 22-23-24_0.png)
+![plot_2026-04-30 22-23-24_0](visualize/plot_2026-04-30_22-23-24_0.png)
 
-![plot_2026-04-30 22-23-24_1](visualize/plot_2026-04-30 22-23-24_1.png)
+![plot_2026-04-30 22-23-24_1](visualize/plot_2026-04-30_22-23-24_1.png)
 
-![plot_2026-04-30 22-23-24_2](visualize/plot_2026-04-30 22-23-24_2.png)
+![plot_2026-04-30 22-23-24_2](visualize/plot_2026-04-30_22-23-24_2.png)
 
 ## 4.目录结构
 
