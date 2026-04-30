@@ -77,10 +77,8 @@ model = SimpleUNet(in_channels=1, n_classes=NUM_CLASSES).to(device)
 
 此外还需要结合Dice损失，**Dice Loss** 是医学图像分割中常用的一种损失函数，主要用于衡量**预测分割区域**和**真实标注区域**之间的重叠程度。摘自GPT :在分割任务中，Dice 系数定义为：
 
-```markdown
-$$
+```math
 Dice = \frac{2|P \cap G|}{|P| + |G|}
-$$
 ```
 
 其中：
